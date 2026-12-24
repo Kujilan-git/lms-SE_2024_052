@@ -2,6 +2,7 @@ package lms;
 
 import lms.model.Book;
 import lms.model.DVD;
+import lms.model.Magazine;
 import lms.model.Staff;
 import lms.model.Student;
 import lms.service.Library;
@@ -10,29 +11,32 @@ public class Main {
     public static void main(String[] args) {
         Library library = new Library();
 
-        Book b1 = new Book("B001", "Clean Code", "Robert C. Martin");
-        Book b2 = new Book("B002", "Effective Java", "Joshua Bloch");
-        DVD d1 = new DVD("D001", "Introduction to Algorithms", 120);
+        Book book = new Book("B001", "Clean Code", "Robert C. Martin");
+        DVD dvd = new DVD("D001", "Introduction to Algorithms", 120);
+        Magazine magazine = new Magazine("M001", "Software Weekly", 42);
 
-        library.addItem(b1);
-        library.addItem(b2);
-        library.addItem(d1);
+        library.addItem(book);
+        library.addItem(dvd);
+        library.addItem(magazine);
 
-        library.addMember(new Student("M001", "Nadeesha Perera"));
-        library.addMember(new Staff("M002", "Kasun Silva"));
-
-        library.listItems();
-        library.listMembers();
+        Student student = new Student("S001", "Nadeesha Perera");
+        Staff staff = new Staff("T001", "Mr. Kasun Silva");
+        library.addMember(student);
+        library.addMember(staff);
 
         library.printAllLateFees(3);
 
-        library.streamIfPossible(d1);
-        library.streamIfPossible(b1);
+        System.out.println("--- Loans ---");
+        library.lend(book, student);
+        library.lend(book, staff);      // refused: already on loan
+        library.lend(dvd, staff);
+        library.lend(magazine, staff);
 
-        try {
-            library.addItem(new Book("", "Nobody", "Unknown"));
-        } catch (IllegalArgumentException exception) {
-            System.out.println("Rejected invalid book: " + exception.getMessage());
-        }
+        System.out.println("--- Reservations ---");
+        library.reserveIfPossible(book, staff);
+        library.reserveIfPossible(dvd, staff);   // refused: DVD is not Reservable
+
+        System.out.println("--- Members ranked by activity ---");
+        library.printMembersByActivity();
     }
 }

@@ -7,7 +7,9 @@ import java.util.List;
 import lms.model.Book;
 import lms.model.DVD;
 import lms.model.LibraryItem;
+import lms.model.Loanable;
 import lms.model.Member;
+import lms.model.Reservable;
 
 public class Library {
     private final List<LibraryItem> items = new ArrayList<>();
@@ -58,7 +60,6 @@ public class Library {
         }
     }
 
-    // One loop, no if/instanceof: the JVM picks the fee rule (dynamic binding).
     public void printAllLateFees(int daysLate) {
         System.out.println("--- Late fees if " + daysLate + " day(s) late ---");
         for (LibraryItem item : items) {
@@ -72,6 +73,28 @@ public class Library {
                     + dvd.getDurationMinutes() + " min)...");
         } else {
             System.out.println(item.getTitle() + " cannot be streamed - it isn't a DVD.");
+        }
+    }
+
+    // Accepts anything Loanable, not only LibraryItem.
+    public void lend(Loanable thing, Member member) {
+        thing.loan(member);
+    }
+
+    public void reserveIfPossible(LibraryItem item, Member member) {
+        if (item instanceof Reservable r) {
+            r.reserve(member);
+        } else {
+            System.out.println(item.getTitle() + " cannot be reserved.");
+        }
+    }
+
+    public void printMembersByActivity() {
+        // Sort a copy so the real member list keeps its order.
+        List<Member> ranked = new ArrayList<>(members);
+        Collections.sort(ranked);
+        for (Member member : ranked) {
+            System.out.println(member.getName() + " (" + member.getBorrowedCount() + " borrowed)");
         }
     }
 
